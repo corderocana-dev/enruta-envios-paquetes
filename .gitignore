@@ -1,0 +1,20 @@
+# Secretos: nunca se suben al repositorio
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+target/
+*.log
+
+# Node / Vite
+node_modules/
+dist/
+
+# Editores y sistema operativo
+.idea/
+*.iml
+.vscode/
+.claude/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,7 @@
+spring:
+  application:
+    name: enruta-api
+
+server:
+  # Usa la variable de entorno SERVER_PORT si existe; si no, el 8080
+  port: ${SERVER_PORT:8080}

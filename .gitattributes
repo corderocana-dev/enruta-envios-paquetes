@@ -1,0 +1,5 @@
+# Finales de línea coherentes entre Windows y Linux (Docker)
+* text=auto
+mvnw text eol=lf
+*.sh text eol=lf
+*.cmd text eol=crlf
