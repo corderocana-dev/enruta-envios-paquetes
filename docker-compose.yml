@@ -1,0 +1,26 @@
+# Servicios de Enruta. Docker Compose lee los valores ${...} del archivo .env
+name: enruta
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Falta DB_NAME en el archivo .env}
+      POSTGRES_USER: ${DB_USER:?Falta DB_USER en el archivo .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
+    ports:
+      # Solo accesible desde este equipo. Fuera del contenedor se usa el 5433
+      # para no chocar con un PostgreSQL instalado en el sistema (5432)
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      # Los datos sobreviven aunque se borre el contenedor
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      # Indica cuándo la base de datos acepta conexiones de verdad
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db_data:
