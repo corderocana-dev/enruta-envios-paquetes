@@ -1,0 +1,5 @@
+# Perfil de producción: todo llega por variables de entorno.
+# Sin valores por defecto: si falta alguna, la aplicación no arranca.
+spring:
+  datasource:
+    url: ${DB_URL}

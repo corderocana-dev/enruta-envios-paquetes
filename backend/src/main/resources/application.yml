@@ -1,6 +1,16 @@
+# Configuración común a todos los perfiles
 spring:
   application:
     name: enruta-api
+  datasource:
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      # Hibernate solo comprueba que las entidades encajan con las tablas; quien las crea es Flyway
+      ddl-auto: validate
+    # Cierra la conexión al terminar el servicio y evita consultas ocultas al generar el JSON
+    open-in-view: false
 
 server:
   # Usa la variable de entorno SERVER_PORT si existe; si no, el 8080

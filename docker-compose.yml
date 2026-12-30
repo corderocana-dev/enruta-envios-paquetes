@@ -1,0 +1,48 @@
+# Servicios de Enruta. Docker Compose lee los valores ${...} del archivo .env
+name: enruta
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Falta DB_NAME en el archivo .env}
+      POSTGRES_USER: ${DB_USER:?Falta DB_USER en el archivo .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
+    ports:
+      # Solo accesible desde este equipo. Fuera del contenedor se usa el 5433
+      # para no chocar con un PostgreSQL instalado en el sistema (5432)
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      # Los datos sobreviven aunque se borre el contenedor
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      # Indica cuándo la base de datos acepta conexiones de verdad
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      # Entre contenedores se usa el nombre del servicio (db) y su puerto interno (5432)
+      DB_URL: jdbc:postgresql://db:5432/${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${API_PORT:-8080}:8080"
+    depends_on:
+      db:
+        # Espera a que la base de datos esté lista, no solo arrancada
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      # Margen para que arranque Spring antes de contar fallos
+      start_period: 40s
+
+volumes:
+  db_data:
