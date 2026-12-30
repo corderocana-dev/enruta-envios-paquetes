@@ -152,6 +152,12 @@ public class Shipment {
         return serviceType;
     }
 
+    /** Cambiar el servicio cambia también el plazo de entrega, por eso van juntos. */
+    public void changeService(ServiceType serviceType, LocalDate expectedDeliveryDate) {
+        this.serviceType = serviceType;
+        this.expectedDeliveryDate = expectedDeliveryDate;
+    }
+
     public ShipmentStatus getStatus() {
         return status;
     }
