@@ -1,0 +1,4 @@
+# Solo se envía a Docker lo necesario para compilar
+*
+!pom.xml
+!src
