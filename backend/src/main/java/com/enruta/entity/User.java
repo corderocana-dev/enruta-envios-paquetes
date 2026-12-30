@@ -48,10 +48,20 @@ public class User {
 
     public User(String fullName, String email, String passwordHash, Role role) {
         this.fullName = fullName;
-        // Siempre en minúsculas, para que Ana@x.com y ana@x.com sean la misma cuenta
-        this.email = email.trim().toLowerCase(Locale.ROOT);
+        this.email = normalizeEmail(email);
         this.passwordHash = passwordHash;
         this.role = role;
+    }
+
+    /** Siempre en minúsculas, para que Ana@x.com y ana@x.com sean la misma cuenta. */
+    public static String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    public void update(String fullName, String email, boolean active) {
+        this.fullName = fullName;
+        this.email = normalizeEmail(email);
+        this.active = active;
     }
 
     public Long getId() {

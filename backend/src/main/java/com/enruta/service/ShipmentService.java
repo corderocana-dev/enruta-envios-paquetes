@@ -6,6 +6,7 @@ import com.enruta.dto.StatusHistoryResponse;
 import com.enruta.entity.Shipment;
 import com.enruta.entity.ShipmentStatus;
 import com.enruta.entity.StatusHistory;
+import com.enruta.entity.User;
 import com.enruta.exception.BusinessRuleException;
 import com.enruta.exception.ResourceNotFoundException;
 import com.enruta.repository.ShipmentRepository;
@@ -25,16 +26,18 @@ public class ShipmentService {
 
     private final ShipmentRepository shipmentRepository;
     private final StatusHistoryRepository statusHistoryRepository;
+    private final CourierService courierService;
     private final TrackingCodeGenerator trackingCodeGenerator;
     private final DeliveryDateCalculator deliveryDateCalculator;
     private final Clock clock;
 
     /** Spring crea estas piezas y las entrega aquí: es la inyección de dependencias. */
     public ShipmentService(ShipmentRepository shipmentRepository, StatusHistoryRepository statusHistoryRepository,
-                           TrackingCodeGenerator trackingCodeGenerator, DeliveryDateCalculator deliveryDateCalculator,
-                           Clock clock) {
+                           CourierService courierService, TrackingCodeGenerator trackingCodeGenerator,
+                           DeliveryDateCalculator deliveryDateCalculator, Clock clock) {
         this.shipmentRepository = shipmentRepository;
         this.statusHistoryRepository = statusHistoryRepository;
+        this.courierService = courierService;
         this.trackingCodeGenerator = trackingCodeGenerator;
         this.deliveryDateCalculator = deliveryDateCalculator;
         this.clock = clock;
@@ -61,6 +64,11 @@ public class ShipmentService {
         return shipments.map(ShipmentResponse::from);
     }
 
+    public Page<ShipmentResponse> findByCourier(Long courierId, Pageable pageable) {
+        courierService.getCourier(courierId); // responde 404 si el repartidor no existe
+        return shipmentRepository.findByCourierId(courierId, pageable).map(ShipmentResponse::from);
+    }
+
     public ShipmentResponse findById(Long id) {
         return ShipmentResponse.from(getShipment(id));
     }
@@ -85,6 +93,21 @@ public class ShipmentService {
         }
         copyEditableFields(request, shipment);
         // flush: guarda ya, para devolver la fecha de modificación actualizada
+        return ShipmentResponse.from(shipmentRepository.saveAndFlush(shipment));
+    }
+
+    /** Asigna el envío a un repartidor. Si ya tenía otro, lo sustituye. */
+    @Transactional
+    public ShipmentResponse assignCourier(Long id, Long courierId) {
+        Shipment shipment = getShipment(id);
+        if (shipment.getStatus() == ShipmentStatus.ENTREGADO) {
+            throw new BusinessRuleException("No se puede asignar un envío ya entregado");
+        }
+        User courier = courierService.getCourier(courierId);
+        if (!courier.isActive()) {
+            throw new BusinessRuleException("No se pueden asignar envíos a un repartidor inactivo");
+        }
+        shipment.setCourier(courier);
         return ShipmentResponse.from(shipmentRepository.saveAndFlush(shipment));
     }
 

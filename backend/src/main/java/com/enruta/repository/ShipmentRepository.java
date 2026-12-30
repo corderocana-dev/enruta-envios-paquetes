@@ -15,6 +15,9 @@ public interface ShipmentRepository extends JpaRepository<Shipment, Long> {
 
     boolean existsByTrackingCode(String trackingCode);
 
+    /** Con ENTREGADO, indica si al repartidor le queda algún envío pendiente. */
+    boolean existsByCourierIdAndStatusNot(Long courierId, ShipmentStatus status);
+
     // EntityGraph trae el repartidor en la misma consulta y evita una consulta extra por envío (N+1)
     @Override
     @EntityGraph(attributePaths = "courier")

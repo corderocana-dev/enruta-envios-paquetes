@@ -1,5 +1,6 @@
 package com.enruta.controller;
 
+import com.enruta.dto.AssignCourierRequest;
 import com.enruta.dto.ShipmentRequest;
 import com.enruta.dto.ShipmentResponse;
 import com.enruta.dto.StatusHistoryResponse;
@@ -64,6 +65,11 @@ public class ShipmentController {
     @PutMapping("/{id}")
     public ShipmentResponse update(@PathVariable Long id, @Valid @RequestBody ShipmentRequest request) {
         return shipmentService.update(id, request);
+    }
+
+    @PutMapping("/{id}/courier")
+    public ShipmentResponse assignCourier(@PathVariable Long id, @Valid @RequestBody AssignCourierRequest request) {
+        return shipmentService.assignCourier(id, request.courierId());
     }
 
     @DeleteMapping("/{id}")

@@ -7,6 +7,7 @@ import java.util.TreeMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.mapping.PropertyReferenceException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -45,6 +46,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail handleUnknownSortField(PropertyReferenceException ex) {
         return problem(HttpStatus.BAD_REQUEST, "Petición incorrecta",
                 "No se puede ordenar por '" + ex.getPropertyName() + "'");
+    }
+
+    /** Última barrera: la base de datos rechaza el cambio, por ejemplo si dos altas usan a la vez el mismo email. */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    ProblemDetail handleDataIntegrity(DataIntegrityViolationException ex) {
+        log.warn("La base de datos ha rechazado el cambio", ex);
+        return problem(HttpStatus.CONFLICT, "Operación no permitida",
+                "El cambio entra en conflicto con los datos existentes");
     }
 
     /** Cualquier error no previsto: el detalle va al log y nunca al cliente. */
